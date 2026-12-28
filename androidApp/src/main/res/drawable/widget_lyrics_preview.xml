@@ -1,0 +1,86 @@
+<?xml version="1.0" encoding="utf-8"?>
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item
+        android:width="300dp"
+        android:height="150dp"
+        android:drawable="@drawable/widget_background" />
+    <item
+        android:width="40dp"
+        android:height="40dp"
+        android:left="14dp"
+        android:top="14dp"
+        android:gravity="top|left"
+        android:drawable="@mipmap/ic_launcher" />
+    <item
+        android:width="116dp"
+        android:height="9dp"
+        android:left="64dp"
+        android:top="20dp"
+        android:gravity="top|left">
+        <shape>
+            <solid android:color="@color/widget_text_primary" />
+            <corners android:radius="4.5dp" />
+        </shape>
+    </item>
+    <item
+        android:width="82dp"
+        android:height="7dp"
+        android:left="64dp"
+        android:top="36dp"
+        android:gravity="top|left">
+        <shape>
+            <solid android:color="@color/widget_text_secondary" />
+            <corners android:radius="3.5dp" />
+        </shape>
+    </item>
+    <item
+        android:width="36dp"
+        android:height="36dp"
+        android:left="250dp"
+        android:top="16dp"
+        android:gravity="top|left">
+        <shape android:shape="oval">
+            <solid android:color="@color/widget_primary" />
+        </shape>
+    </item>
+    <item
+        android:width="18dp"
+        android:height="18dp"
+        android:left="259dp"
+        android:top="25dp"
+        android:gravity="top|left"
+        android:drawable="@drawable/ic_widget_play" />
+    <item
+        android:width="176dp"
+        android:height="8dp"
+        android:left="14dp"
+        android:top="72dp"
+        android:gravity="top|left">
+        <shape>
+            <solid android:color="@color/widget_text_secondary" />
+            <corners android:radius="4dp" />
+        </shape>
+    </item>
+    <item
+        android:width="238dp"
+        android:height="11dp"
+        android:left="14dp"
+        android:top="92dp"
+        android:gravity="top|left">
+        <shape>
+            <solid android:color="@color/widget_text_primary" />
+            <corners android:radius="5.5dp" />
+        </shape>
+    </item>
+    <item
+        android:width="196dp"
+        android:height="8dp"
+        android:left="14dp"
+        android:top="116dp"
+        android:gravity="top|left">
+        <shape>
+            <solid android:color="@color/widget_text_secondary" />
+            <corners android:radius="4dp" />
+        </shape>
+    </item>
+</layer-list>

@@ -1,0 +1,106 @@
+# Contributors
+
+loop. is a modified version of [Metrolist](https://github.com/MetrolistGroup/Metrolist), licensed under GPL-3.0. It starts from Metrolist commit [`cbb3bd74a`](https://github.com/MetrolistGroup/Metrolist/commit/cbb3bd74aa09438c2e85a3a74bde6ca9714a51bb).
+
+This repository does not include the earlier commits. Where a source file says "See git history for contributors", see [Metrolist's history](https://github.com/MetrolistGroup/Metrolist/commits/cbb3bd74aa09438c2e85a3a74bde6ca9714a51bb).
+
+The people below wrote the Metrolist code that loop. is built on, ordered by number of commits:
+
+- nyxiereal
+- Adriel
+- Nyx
+- Anonymous
+- converdario
+- korablin
+- Alessio Attilio
+- Crabyk
+- nat_l_a_t_e
+- Valer
+- Marcel Alin
+- Sketch6580
+- Adarsh Sahu
+- eyene
+- Mayur Naik
+- _Kayé
+- MO AGAMY
+- Michael Moroni
+- P T
+- YouGamesYT
+- CrackedOnTiti
+- Laurentiu
+- Mickaël Binos
+- l6t9
+- Faturahman Alfareza
+- ESM44
+- Fjuro
+- Ibra Al Tabian
+- M3RT1N99
+- ibratabian17
+- Aleksandr Razguliaev
+- Ali Toprak Kahraman
+- Henrique Oliveira
+- Hosted Weblate
+- JustBohdan41k
+- Kehribar
+- MALWARE
+- grill-glitch
+- happysurf
+- zardmx
+- A2R14N
+- Arno Tánczos
+- ElMicio
+- Hosted Weblate user 159403
+- Hosted Weblate user 54392
+- Klnggg
+- StrayKode
+- Ziyadiscopia
+- misssy
+- Ainesh Wuppuluri
+- Ambystoma mexicanum C Plus Plus
+- DemoAlbum
+- Elgiz Kərimov
+- Endrip
+- Hehbveh
+- Joshua D
+- Kauã Azevedo da Silva Vicente
+- Rifat Mahmud
+- Vítek Březina
+- adzrillillah22z
+- harshuuuu
+- mostafaalagamy
+- noelpatata
+- vaziety
+- 林捷羽
+- Alberto Armada
+- André Fernandes
+- Benjamin
+- David Emanuel Bieregger
+- Fernando Alberto Martínez Rico
+- Filip S (Dzekus)
+- ForHitAre
+- Hilmi
+- Liam Vera
+- Maciek Geneja
+- Maj Mohar
+- Massi
+- MetaPixxl
+- Michedepain
+- Mohd. Ibrahim Iqbal
+- Muhammad Isyan Maulana
+- Nerzouille
+- Numan
+- PeekMusic
+- Pietro
+- Revilo0509
+- Ryly Dou
+- Sachin Chaudhary
+- Sanket Raut
+- Sarthak Sharma
+- Zhiyang Zuo (George)
+- ZonshiCutee
+- f6466553-lab
+- hazel
+- ifritov
+- kxlmn
+- poko
+- wynriu

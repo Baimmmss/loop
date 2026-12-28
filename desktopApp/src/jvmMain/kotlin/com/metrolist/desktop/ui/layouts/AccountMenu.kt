@@ -1,0 +1,171 @@
+/*
+ * Metrolist Project (C) 2026
+ * Licensed under GPL-3.0 | See git history for contributors
+ */
+
+@file:OptIn(ExperimentalMaterial3ExpressiveApi::class)
+
+package com.metrolist.desktop.ui.layouts
+
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
+import androidx.compose.material3.FilledTonalButton
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.dp
+import com.metrolist.desktop.state.app.DesktopNavigation
+import com.metrolist.desktop.state.app.UiState
+import com.metrolist.desktop.state.auth.AuthState
+import com.metrolist.desktop.state.playback.PlayerState
+import com.metrolist.shared.generated.resources.Res
+import com.metrolist.shared.generated.resources.account_keyring_required
+import com.metrolist.shared.generated.resources.account_linux_keyring_required
+import com.metrolist.shared.generated.resources.account_logout_webview_failed
+import com.metrolist.shared.generated.resources.account_retry_cleanup
+import com.metrolist.shared.generated.resources.account_webview_remove_failed
+import com.metrolist.shared.generated.resources.desktop_navigation_together
+import com.metrolist.shared.generated.resources.menu_history
+import com.metrolist.shared.generated.resources.refresh
+import com.metrolist.shared.generated.resources.statistics
+import com.metrolist.shared.settings.NavigationId
+import com.metrolist.shared.settings.Settings
+import com.metrolist.shared.state.GlobalYouTubeRepository
+import com.metrolist.shared.ui.components.PlayerMenuAction
+import com.metrolist.shared.ui.icons.MetrolistIcons
+import com.metrolist.shared.ui.navigation.Screen
+import com.metrolist.shared.ui.navigation.screenForNavigationId
+import com.metrolist.shared.utils.OsUtil
+import kotlinx.coroutines.launch
+import org.jetbrains.compose.resources.stringResource
+import com.metrolist.shared.ui.components.AccountMenu as SharedAccountMenu
+
+@Composable
+fun AccountMenu(onDismiss: () -> Unit) {
+    var logoutError by remember { mutableStateOf<String?>(null) }
+    var isLoggingOut by remember { mutableStateOf(false) }
+    val scope = rememberCoroutineScope()
+    val webViewRemoveFailed = stringResource(Res.string.account_webview_remove_failed)
+    val colorScheme = MaterialTheme.colorScheme
+    val performLogout: (() -> Unit) -> Unit = { onSuccess ->
+        if (!isLoggingOut) {
+            isLoggingOut = true
+            scope.launch {
+                val failure = AuthState.signOut()
+                isLoggingOut = false
+                if (failure == null) {
+                    onSuccess()
+                } else {
+                    logoutError = failure.message ?: webViewRemoveFailed
+                }
+            }
+        }
+    }
+
+    SharedAccountMenu(
+        isSignedIn = AuthState.isSignedIn,
+        accountName =
+            GlobalYouTubeRepository.instance.lastAccountInfo?.name
+                ?: Settings.shared.accountName.takeIf { it.isNotBlank() },
+        accountSubtitle =
+            GlobalYouTubeRepository.instance.lastAccountInfo?.channelHandle
+                ?: Settings.shared.accountChannelHandle.takeIf { it.isNotBlank() }
+                ?: GlobalYouTubeRepository.instance.lastAccountInfo?.email
+                ?: Settings.shared.accountEmail.takeIf { it.isNotBlank() },
+        accountImageUrl = AuthState.profilePicUrl,
+        onDismiss = onDismiss,
+        onSignIn = {
+            UiState.showSignIn = true
+            UiState.showSwitchChannel = false
+            UiState.showSettings = false
+            PlayerState.exitExpanded()
+        },
+        onTokenLogin = { UiState.showTokenLogin = true },
+        onSwitchChannel = { UiState.showSwitchChannel = true },
+        showStatistics = false,
+        navigationActions =
+            listOfNotNull(
+                PlayerMenuAction(MetrolistIcons.Filled.MusicHistory, stringResource(Res.string.menu_history)) {
+                    DesktopNavigation.navigate(Screen.History)
+                },
+                PlayerMenuAction(MetrolistIcons.Filled.SsidChart, stringResource(Res.string.statistics)) {
+                    DesktopNavigation.navigate(Screen.Statistics)
+                },
+                PlayerMenuAction(MetrolistIcons.Filled.Groups, stringResource(Res.string.desktop_navigation_together)) {
+                    screenForNavigationId(NavigationId.LISTEN_TOGETHER)?.let(DesktopNavigation::navigate)
+                }.takeIf { Settings.shared.listenTogetherEnabled },
+                refreshActionFor(DesktopNavigation.navigator.state.currentRoute)?.let { refresh ->
+                    PlayerMenuAction(MetrolistIcons.Outlined.Refresh, stringResource(Res.string.refresh)) { refresh() }
+                },
+            ),
+        onNavigateToIntegrations = {
+            UiState.showIntegrationsSettings = true
+            UiState.showSettings = false
+            UiState.showSignIn = false
+            UiState.showSwitchChannel = false
+            PlayerState.exitExpanded()
+        },
+        onNavigateToSettings = {
+            UiState.showSettings = true
+            UiState.showSignIn = false
+            UiState.showSwitchChannel = false
+            PlayerState.exitExpanded()
+        },
+        onLogout = performLogout,
+        isLoggingOut = isLoggingOut,
+        menuMaxWidth = 432.dp,
+        afterMenuContent = { dismiss ->
+            if (Settings.shared.credentialsPending) {
+                Text(
+                    text =
+                        stringResource(
+                            if (OsUtil.isLinux) Res.string.account_linux_keyring_required else Res.string.account_keyring_required,
+                        ),
+                    modifier = Modifier.fillMaxWidth().padding(16.dp),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = colorScheme.onSurfaceVariant,
+                )
+            }
+            logoutError?.let { error ->
+                Surface(shape = RoundedCornerShape(12.dp), color = colorScheme.errorContainer) {
+                    Column(
+                        Modifier.fillMaxWidth().padding(12.dp),
+                        verticalArrangement = Arrangement.spacedBy(8.dp),
+                    ) {
+                        Text(
+                            stringResource(Res.string.account_logout_webview_failed),
+                            color = colorScheme.onErrorContainer,
+                        )
+                        Text(
+                            error,
+                            style = MaterialTheme.typography.bodySmall,
+                            color = colorScheme.onErrorContainer,
+                        )
+                        FilledTonalButton(
+                            onClick = {
+                                logoutError = null
+                                performLogout { dismiss {} }
+                            },
+                            enabled = !isLoggingOut,
+                            shapes = ButtonDefaults.shapes(),
+                        ) {
+                            Text(stringResource(Res.string.account_retry_cleanup))
+                        }
+                    }
+                }
+            }
+        },
+    )
+}
