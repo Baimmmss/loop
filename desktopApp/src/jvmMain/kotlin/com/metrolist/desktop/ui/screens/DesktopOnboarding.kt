@@ -75,7 +75,7 @@ import com.metrolist.shared.generated.resources.onboarding_sentry_opt_in
 import com.metrolist.shared.generated.resources.onboarding_sentry_private
 import com.metrolist.shared.generated.resources.onboarding_settings_hint
 import com.metrolist.shared.generated.resources.onboarding_step_of
-import com.metrolist.shared.generated.resources.onboarding_welcome_privacy_description
+import com.metrolist.shared.generated.resources.onboarding_welcome_quick_description
 import com.metrolist.shared.generated.resources.restore_from_backup
 import com.metrolist.shared.generated.resources.settings_localization
 import com.metrolist.shared.generated.resources.settings_playback
@@ -183,7 +183,7 @@ fun DesktopOnboarding(onComplete: (sendCrashReports: Boolean, openLogin: Boolean
             description =
                 when (page) {
                     OnboardingPage.WELCOME -> {
-                        stringResource(Res.string.onboarding_welcome_privacy_description)
+                        stringResource(Res.string.onboarding_welcome_quick_description)
                     }
 
                     OnboardingPage.CRASH_REPORTS -> {

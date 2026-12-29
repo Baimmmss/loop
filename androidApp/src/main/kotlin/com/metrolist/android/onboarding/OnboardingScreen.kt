@@ -50,7 +50,7 @@ import com.metrolist.shared.generated.resources.onboarding_notifications_denied
 import com.metrolist.shared.generated.resources.onboarding_notifications_description
 import com.metrolist.shared.generated.resources.onboarding_notifications_title
 import com.metrolist.shared.generated.resources.onboarding_playback_description
-import com.metrolist.shared.generated.resources.onboarding_welcome_description
+import com.metrolist.shared.generated.resources.onboarding_welcome_quick_description
 import com.metrolist.shared.generated.resources.settings_localization
 import com.metrolist.shared.generated.resources.settings_playback
 import com.metrolist.shared.generated.resources.side_menu_welcome
@@ -400,7 +400,7 @@ private fun OnboardingPage.title(): String =
 private fun OnboardingPage.description(): String =
     stringResource(
         when (this) {
-            OnboardingPage.WELCOME -> Res.string.onboarding_welcome_description
+            OnboardingPage.WELCOME -> Res.string.onboarding_welcome_quick_description
             OnboardingPage.MIGRATION -> Res.string.onboarding_migration_description
             OnboardingPage.MIGRATION_COMPLETE -> Res.string.onboarding_migration_complete_description
             OnboardingPage.CRASH_REPORTS -> Res.string.onboarding_crash_reports_description

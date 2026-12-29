@@ -3466,8 +3466,7 @@
     <!-- Temporary onboarding design lab -->
     <!-- Translators: Label for tagline in the onboarding. -->
     <!-- Translators: Supporting text beneath the welcome option in the onboarding. -->
-    <string name="onboarding_welcome_description">A few quick choices before your first listen.</string>
-    <string name="onboarding_welcome_privacy_description">A few quick choices before your first listen.</string>
+    <string name="onboarding_welcome_quick_description">A few quick choices before your first listen.</string>
     <!-- Translators: Heading for migration in the onboarding. -->
     <string name="onboarding_migration_title">Your v13 library is here</string>
     <!-- Translators: Supporting text beneath the migration option in the onboarding. -->
