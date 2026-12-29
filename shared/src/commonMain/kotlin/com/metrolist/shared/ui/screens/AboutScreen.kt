@@ -85,7 +85,7 @@ import com.metrolist.shared.utils.getAppArchitecture
 import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.stringResource
 
-private const val LICENSE_URL = "https://github.com/MetrolistGroup/Metrolist/blob/main/LICENSE"
+private const val LICENSE_URL = "https://github.com/Baimmmss/loop/blob/main/LICENSE"
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
