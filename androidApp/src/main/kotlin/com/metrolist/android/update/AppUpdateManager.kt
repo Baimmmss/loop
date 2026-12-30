@@ -318,7 +318,9 @@ object AppUpdateManager {
                     if (!crashRecovery) Settings.shared.lastUpdateCheckTimestamp = now
                     val update =
                         publicReleases.firstOrNull { release ->
+                            // A release can carry only the desktop build; without an APK there is nothing to install.
                             (crashRecovery || release.isPublishedStable) &&
+                                release.apk != null &&
                                 compareVersions(release.version, currentVersion) > 0
                         } ?: allReleases.firstOrNull(GitHubRelease::isNightly)?.takeIf { nightly ->
                             // A crash offers the nightly even on the stable channel, since it may already carry the fix.
