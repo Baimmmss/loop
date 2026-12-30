@@ -132,6 +132,7 @@ fun SettingsOverlay(colorScheme: ColorScheme) {
         buildSet {
             add(SettingsPageId.STORAGE)
             add(SettingsPageId.BACKUP_RESTORE)
+            add(SettingsPageId.UPDATES)
             add(SettingsPageId.ABOUT)
             if (devtoolsUnlocked) add(SettingsPageId.DEVTOOLS)
         }
@@ -559,6 +560,10 @@ fun SettingsOverlay(colorScheme: ColorScheme) {
 
                                 SettingsPageId.BACKUP_RESTORE -> {
                                     BackupRestoreSettingsScreen(colorScheme)
+                                }
+
+                                SettingsPageId.UPDATES -> {
+                                    UpdatesSettingsScreen(colorScheme)
                                 }
 
                                 SettingsPageId.DEVTOOLS -> {

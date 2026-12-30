@@ -20,6 +20,7 @@ import java.util.Locale
 import java.util.Properties
 import java.util.UUID
 import java.util.concurrent.TimeUnit
+import java.util.zip.CRC32
 import java.util.zip.ZipEntry
 import java.util.zip.ZipFile
 import java.util.zip.ZipOutputStream
@@ -205,6 +206,37 @@ tasks.matching { it.name == "proguardReleaseJars" }.configureEach {
             val target = if (isSkikoRuntime) File(jar.parentFile, "metrolist-${jar.name}") else jar
             Files.move(stripped.toPath(), target.toPath(), StandardCopyOption.REPLACE_EXISTING)
             if (target != jar) jar.delete()
+        }
+    }
+}
+
+if (platform == "mac") {
+    val appDirectory = layout.buildDirectory.dir("compose/binaries/main-release/app")
+    // Compose deflates the JARs again while it assembles the app, so this runs on the finished bundle.
+    // The disk image is LZMA-compressed, which cannot shrink entries that are already deflated.
+    tasks.matching { it.name == "createReleaseDistributable" }.configureEach {
+        doLast {
+            appDirectory.get().asFileTree.matching { include("*.app/Contents/app/*.jar") }.forEach { jar ->
+                val stored = File(jar.parentFile, "${jar.name}.tmp")
+                ZipFile(jar).use { source ->
+                    ZipOutputStream(stored.outputStream().buffered()).use { destination ->
+                        destination.setMethod(ZipOutputStream.STORED)
+                        source.entries().asSequence().forEach { entry ->
+                            val bytes = source.getInputStream(entry).use { it.readBytes() }
+                            destination.putNextEntry(
+                                ZipEntry(entry.name).apply {
+                                    time = entry.time
+                                    size = bytes.size.toLong()
+                                    crc = CRC32().apply { update(bytes) }.value
+                                },
+                            )
+                            destination.write(bytes)
+                            destination.closeEntry()
+                        }
+                    }
+                }
+                Files.move(stored.toPath(), jar.toPath(), StandardCopyOption.REPLACE_EXISTING)
+            }
         }
     }
 }

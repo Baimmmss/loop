@@ -199,7 +199,7 @@ Local builds and source recipes outside CI use Bytedeco's Maven natives automati
 ./gradlew :desktopApp:packageReleaseDmg
 ```
 
-The AppImage script writes `dist/Metrolist.AppImage` and accepts `GRADLE` to select the Gradle command. The DMG task requires macOS and writes under `desktopApp/build/compose/binaries/main-release/dmg/`. The bundle declares macOS 15.0 as its minimum because Bytedeco's FFmpeg dylibs target macOS 15; older systems could open the app but failed to load FFmpeg at playback. Packages include their own runtime.
+The AppImage script writes `dist/Metrolist.AppImage` and accepts `GRADLE` to select the Gradle command. The DMG task requires macOS and writes under `desktopApp/build/compose/binaries/main-release/dmg/`. macOS packages store JAR entries uncompressed, because the LZMA disk image cannot shrink entries that are already deflated. Set `METROLIST_FFMPEG_JAR` for the smallest image. The bundle declares macOS 15.0 as its minimum because Bytedeco's FFmpeg dylibs target macOS 15; older systems could open the app but failed to load FFmpeg at playback. Packages include their own runtime.
 
 The AppImage script and Windows and macOS release workflows pass `-Pmetrolist.debug=false` so release packages use the release title and settings.
 
@@ -375,7 +375,9 @@ A useful report also includes the app version, the song's YouTube Music URL, the
 
 ## Updates and restore
 
-Desktop checks the public Metrolist release list and keeps cached notes after failures. Registered Windows installations can download and verify stable installers. Portable installations, other systems and prereleases open the release page.
+Desktop checks the stable releases of `Baimmmss/loop` at launch and hourly. An update is offered only when the release has a build for this computer, named `loop-macos-x64-<version>.dmg` or `loop-macos-arm64-<version>.dmg`. The app downloads the image, checks its SHA-256 digest from the GitHub API, code signature, bundle ID and version, and copies it beside the installed app. After the app quits, a helper swaps the two bundles, restores the old one if the swap fails, and reopens the app. A copy that cannot replace itself, such as one running from the disk image, opens the release page instead.
+
+Android and desktop share one release per version. Both skip a release that has no build for them.
 
 Song listening-time totals receive a versioned, atomic repair on the first database open on each platform. Later opens read the completion marker without scanning event history. Backup staging and legacy conversion clear the marker so restored totals are checked again; imports of measured history repair totals within the import transaction. Failed repairs leave the marker incomplete and retry on the next open.
 

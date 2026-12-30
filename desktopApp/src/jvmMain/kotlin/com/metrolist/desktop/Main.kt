@@ -175,11 +175,11 @@ import com.metrolist.shared.discord.observeDiscordInitialization
 import com.metrolist.shared.generated.resources.Res
 import com.metrolist.shared.generated.resources.action_login
 import com.metrolist.shared.generated.resources.action_not_now
+import com.metrolist.shared.generated.resources.app_name
 import com.metrolist.shared.generated.resources.close
 import com.metrolist.shared.generated.resources.continue_playback_message
 import com.metrolist.shared.generated.resources.continue_playback_title
 import com.metrolist.shared.generated.resources.copy
-import com.metrolist.shared.generated.resources.app_name
 import com.metrolist.shared.generated.resources.desktop_display_unavailable
 import com.metrolist.shared.generated.resources.desktop_omarchy_unsupported
 import com.metrolist.shared.generated.resources.desktop_platform_unsupported
@@ -1674,6 +1674,13 @@ private fun runDesktopApp(args: Array<String>) {
                             .restart()
                             .getOrElse { exitProcess(1) }
                     }
+                }
+            }
+
+            LaunchedEffect(UiState.updateStaged) {
+                if (UiState.updateStaged) {
+                    AppLogger.info("Main", "Update ready, restarting")
+                    shutdownApp { exitProcess(0) }
                 }
             }
 

@@ -5,11 +5,15 @@
 
 package com.metrolist.desktop.state.app
 
+import androidx.compose.material3.SnackbarDuration
 import androidx.compose.material3.SnackbarHostState
+import androidx.compose.material3.SnackbarResult
 import androidx.compose.ui.ExperimentalComposeUiApi
 import androidx.compose.ui.platform.ClipEntry
 import androidx.compose.ui.platform.Clipboard
 import com.metrolist.desktop.state.content.SearchState
+import com.metrolist.desktop.update.DesktopUpdateManager
+import com.metrolist.desktop.update.GitHubDesktopRelease
 import com.metrolist.desktop.utils.AppLogger
 import com.metrolist.desktop.utils.WaylandScale
 import com.metrolist.shared.api.artwork.AnimatedArtworkService
@@ -17,8 +21,15 @@ import com.metrolist.shared.api.artwork.DirectCanvasProvider
 import com.metrolist.shared.discord.DiscordRpcManager
 import com.metrolist.shared.generated.resources.Res
 import com.metrolist.shared.generated.resources.copied
+import com.metrolist.shared.generated.resources.update_failed
+import com.metrolist.shared.generated.resources.updates_available_title
+import com.metrolist.shared.generated.resources.updates_install_failed_title
+import com.metrolist.shared.generated.resources.updates_title
+import com.metrolist.shared.settings.Settings
 import com.metrolist.shared.state.GlobalYouTube
+import com.metrolist.shared.ui.settings.SettingsPageId
 import com.metrolist.shared.utils.OsUtil
+import com.metrolist.shared.utils.tryOpenUrl
 import dev.nucleusframework.share.ShareException
 import dev.nucleusframework.share.ShareSheet
 import kotlinx.coroutines.CoroutineScope
@@ -26,16 +37,106 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancelAndJoin
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.getString
 import java.awt.Toolkit
 import java.awt.datatransfer.StringSelection
+import kotlin.time.Duration.Companion.hours
 
 object AppState {
     val directCanvasProvider by lazy { DirectCanvasProvider(GlobalYouTube.client) }
     val animatedArtworkService by lazy { AnimatedArtworkService(GlobalYouTube.client) }
     internal val scope = CoroutineScope(Dispatchers.Main + SupervisorJob())
     val snackbarHostState = SnackbarHostState()
+
+    private var updateDownloadJob: Job? = null
+
+    init {
+        // Hourly stays far below GitHub's unauthenticated rate limit.
+        scope.launch {
+            while (true) {
+                if (Settings.shared.checkForUpdates) checkForUpdates(notify = true)
+                delay(1.hours)
+            }
+        }
+    }
+
+    fun checkForUpdates(notify: Boolean = false) {
+        if (UiState.isCheckingForUpdates || UiState.isDownloadingUpdate || UiState.updateStaged) return
+        UiState.isCheckingForUpdates = true
+        UiState.updateCheckFailed = false
+        scope.launch {
+            try {
+                DesktopUpdateManager.check().fold(
+                    onSuccess = { releases ->
+                        val update = DesktopUpdateManager.availableUpdate(releases)
+                        if (UiState.availableUpdate?.version != update?.version) UiState.updateDownloadError = null
+                        UiState.updateReleases = releases
+                        UiState.availableUpdate = update
+                        UiState.hasCheckedForUpdates = true
+                        if (notify) notifyUpdateAvailable()
+                    },
+                    onFailure = {
+                        UiState.updateCheckFailed = true
+                        AppLogger.warning("Updates", "Update check failed", it)
+                    },
+                )
+            } finally {
+                UiState.isCheckingForUpdates = false
+            }
+        }
+    }
+
+    private fun notifyUpdateAvailable() {
+        val release = UiState.availableUpdate ?: return
+        if (!Settings.shared.updateNotifications || Settings.shared.lastNotifiedUpdateVersion == release.version) return
+        scope.launch {
+            Settings.shared.lastNotifiedUpdateVersion = release.version
+            val result =
+                snackbarHostState.showSnackbar(
+                    message = getString(Res.string.updates_available_title, release.version),
+                    actionLabel = getString(Res.string.updates_title),
+                    withDismissAction = true,
+                    duration = SnackbarDuration.Long,
+                )
+            if (result == SnackbarResult.ActionPerformed) UiState.openSettingsPage(SettingsPageId.UPDATES)
+        }
+    }
+
+    /** Installs the available update and restarts, or opens its page when this copy cannot replace itself. */
+    fun installUpdate() {
+        val release = UiState.availableUpdate ?: return
+        if (UiState.isDownloadingUpdate || UiState.isCheckingForUpdates || UiState.updateStaged) return
+        if (!DesktopUpdateManager.canInstall()) return openUpdateRelease(release)
+        UiState.isDownloadingUpdate = true
+        UiState.updateDownloadError = null
+        updateDownloadJob =
+            scope.launch {
+                try {
+                    DesktopUpdateManager.install(release).fold(
+                        onSuccess = { UiState.updateStaged = true },
+                        onFailure = {
+                            AppLogger.warning("Updates", "Update failed", it)
+                            UiState.updateDownloadError = getString(Res.string.updates_install_failed_title)
+                        },
+                    )
+                } finally {
+                    UiState.isDownloadingUpdate = false
+                }
+            }
+    }
+
+    fun openUpdateRelease(release: GitHubDesktopRelease) {
+        tryOpenUrl(release.url) { opened ->
+            if (!opened) scope.launch { snackbarHostState.showSnackbar(getString(Res.string.update_failed)) }
+        }
+    }
+
+    fun cancelUpdateDownload() {
+        updateDownloadJob?.cancel()
+        DesktopUpdateManager.cancelDownload()
+    }
 
     @Volatile
     private var activeClipboard: Clipboard? = null
@@ -95,6 +196,7 @@ object AppState {
     }
 
     suspend fun release() {
+        cancelUpdateDownload()
         SearchState.close()
         scope.coroutineContext[Job]?.cancelAndJoin()
         DiscordRpcManager
