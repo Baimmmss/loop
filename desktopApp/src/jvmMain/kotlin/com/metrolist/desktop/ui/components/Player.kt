@@ -571,7 +571,14 @@ fun StandardBottomPlayer(
     colorScheme: ColorScheme,
     toggleWindowFullscreen: () -> Unit,
 ) {
-    Box(Modifier.fillMaxWidth().background(colorScheme.background).padding(horizontal = if (UiState.showLyricsDrawer) 48.dp else 32.dp).padding(top = 4.dp, bottom = 16.dp)) {
+    Box(
+        Modifier
+            .fillMaxWidth()
+            .background(
+                colorScheme.background,
+            ).padding(horizontal = if (UiState.showLyricsDrawer) 48.dp else 32.dp)
+            .padding(top = 4.dp, bottom = 16.dp),
+    ) {
         InkTheme {
             CompositionLocalProvider(LocalContentColor provides MaterialTheme.colorScheme.onSurface) {
                 BottomPlayerBar(MaterialTheme.colorScheme, toggleWindowFullscreen)

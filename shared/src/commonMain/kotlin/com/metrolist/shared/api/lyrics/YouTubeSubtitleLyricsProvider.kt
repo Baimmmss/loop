@@ -201,8 +201,16 @@ class YouTubeSubtitleLyricsProvider(
             .orEmpty()
 
     private fun isSpeechRecognition(track: JsonElement): Boolean {
-        val kind = track.jsonObject["kind"]?.jsonPrimitive?.contentOrNull.orEmpty()
-        val vssId = track.jsonObject["vssId"]?.jsonPrimitive?.contentOrNull.orEmpty()
+        val kind =
+            track.jsonObject["kind"]
+                ?.jsonPrimitive
+                ?.contentOrNull
+                .orEmpty()
+        val vssId =
+            track.jsonObject["vssId"]
+                ?.jsonPrimitive
+                ?.contentOrNull
+                .orEmpty()
         return kind.equals("asr", ignoreCase = true) || vssId.startsWith("a.", ignoreCase = true)
     }
 

@@ -500,6 +500,7 @@ internal fun ThemeSeedColorSetting(
     val redChannel = (selectedColor.red.coerceIn(0f, 1f) * 255f).roundToInt()
     val greenChannel = (selectedColor.green.coerceIn(0f, 1f) * 255f).roundToInt()
     val blueChannel = (selectedColor.blue.coerceIn(0f, 1f) * 255f).roundToInt()
+
     fun updateRgb(
         r: Int = redChannel,
         g: Int = greenChannel,

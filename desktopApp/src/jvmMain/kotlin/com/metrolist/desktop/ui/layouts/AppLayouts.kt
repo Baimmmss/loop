@@ -449,13 +449,21 @@ private fun DesktopWindowScope.AdaptiveDesktopLayout(
 
     val navigationItems = desktopNavigationItems()
     val onLibraryReselect = { activeLibraryGridState.requestScrollToItem(0) }
-    val windowWidth = with(LocalDensity.current) { LocalWindowInfo.current.containerSize.width.toDp() }
+    val windowWidth =
+        with(LocalDensity.current) {
+            LocalWindowInfo.current.containerSize.width
+                .toDp()
+        }
     // Component fit: the wordmark, four pills and a usable search field need 860 dp.
     val showNavigationPills = !playerInTopBar && !Settings.shared.forceBottomNavBar && windowWidth >= 860.dp
     val lyricsInTitleBar = !playerInTopBar && UiState.showLyricsDrawer
 
     LaunchedEffect(route) {
-        val pillBrowseId = (route as? Screen.Browse)?.takeIf { it.params == null && it.browseId in listOf(EXPLORE_BROWSE_ID, MOODS_BROWSE_ID) }
+        val pillBrowseId =
+            (route as? Screen.Browse)?.takeIf {
+                it.params == null &&
+                    it.browseId in listOf(EXPLORE_BROWSE_ID, MOODS_BROWSE_ID)
+            }
         (routeNavigationId ?: pillBrowseId?.browseId)?.let { selectedNavId = it }
         if ((routeNavigationId != null) && (route != Screen.Search)) searchText = ""
     }

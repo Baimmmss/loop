@@ -283,7 +283,14 @@ private fun LyricsWithProviderModel.withoutTiming(
 ): LyricsWithProviderModel {
     val lines = LyricsUtils.toPlainText(LyricsUtils.parseLyrics(lyrics)).lines().filter(String::isNotBlank)
     // A title-only match can be another artist's song, so the picker has to name whose it is.
-    val matchedArtist = artist.ifBlank { LyricsUtils.parseMlxDocument(lyrics)?.song?.artist.orEmpty() }
+    val matchedArtist =
+        artist.ifBlank {
+            LyricsUtils
+                .parseMlxDocument(lyrics)
+                ?.song
+                ?.artist
+                .orEmpty()
+        }
     return copy(
         lyrics =
             MlxBuilder()
@@ -404,7 +411,12 @@ class LyricsRepository(
                             isRetiredLyricsProvider(it.provider) ||
                             providerPriority(it.provider, providers) != Int.MAX_VALUE
                     ) &&
-                    (it.isLegacyProtected || isLocalLyricsProvider(it.provider) || usableProviderLyrics(LyricsUtils.parseLyrics(it.lyrics))) &&
+                    (
+                        it.isLegacyProtected ||
+                            isLocalLyricsProvider(
+                                it.provider,
+                            ) || usableProviderLyrics(LyricsUtils.parseLyrics(it.lyrics))
+                    ) &&
                     (it.isLegacyProtected || it.isUserSelected || !isSavedSpeechRecognition(it))
             }?.let { LyricsWithProviderModel(it.lyrics, it.provider, isUserSelected = it.isUserSelected || it.isLegacyProtected) }
 

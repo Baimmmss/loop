@@ -38,7 +38,12 @@ internal fun originalSongQueries(
         core = stripped
     }
     core = core.replace(HASHTAG, "").replace(TRAILING_VARIANT, "").cleaned()
-    val songs = core.replace(ANY_BRACKETS, "").split(MASHUP_SEPARATOR).map { it.cleaned() }.filter(String::isNotBlank)
+    val songs =
+        core
+            .replace(ANY_BRACKETS, "")
+            .split(MASHUP_SEPARATOR)
+            .map { it.cleaned() }
+            .filter(String::isNotBlank)
     if (songs.size > 1) return songs.take(MAX_MASHUP_SONGS).map { listOf(OriginalSongQuery(it, "")) }
     if (core.isBlank() || core == title.trim()) return emptyList()
     val parts = core.split(ARTIST_DASH, limit = 2).map { it.cleaned() }.filter(String::isNotBlank)
@@ -83,7 +88,11 @@ internal fun originalArtist(
             .sortedByDescending { it.size }
     val best = credits.firstOrNull() ?: return null
     if (best.size < MIN_ARTIST_CREDITS || best.size == credits.getOrNull(1)?.size) return null
-    return best.groupingBy { it }.eachCount().maxBy { it.value }.key
+    return best
+        .groupingBy { it }
+        .eachCount()
+        .maxBy { it.value }
+        .key
 }
 
 private fun String.cleaned(): String = trim(' ', '-', '–', '—')

@@ -205,30 +205,30 @@ internal fun DesktopLyricsContent(
                     val hasLyrics = LyricsState.currentLyricsSongId == currentSongId && !LyricsState.currentLyrics.isNullOrBlank()
                     val contentMaxWidth = if (hasLyrics) 1100.dp else Dp.Unspecified
                     Box(modifier = Modifier.fillMaxHeight().widthIn(max = contentMaxWidth).fillMaxWidth()) {
-                    LaunchedEffect(
-                        currentSongId,
-                        Settings.shared.lyricsProviderOrder,
-                        Settings.shared.lyricsEnabledProviders,
-                        Settings.shared.lyricsYoutubeCaptionsEnabled,
-                    ) {
-                        if (currentSongId != null) {
-                            PlayerState.currentTrack?.let { track ->
-                                val currentProvider =
-                                    LyricsState.currentLyricsProvider?.let {
-                                        LyricsProvider.parseTokenFromSettings(it)
-                                    }
-                                val isCurrentProviderDisabled =
-                                    currentProvider in LyricsProvider.userConfigurable &&
-                                        currentProvider !in LyricsState.lyricsEnabledProviders
-                                LyricsState.fetchLyrics(track, skipCache = isCurrentProviderDisabled)
+                        LaunchedEffect(
+                            currentSongId,
+                            Settings.shared.lyricsProviderOrder,
+                            Settings.shared.lyricsEnabledProviders,
+                            Settings.shared.lyricsYoutubeCaptionsEnabled,
+                        ) {
+                            if (currentSongId != null) {
+                                PlayerState.currentTrack?.let { track ->
+                                    val currentProvider =
+                                        LyricsState.currentLyricsProvider?.let {
+                                            LyricsProvider.parseTokenFromSettings(it)
+                                        }
+                                    val isCurrentProviderDisabled =
+                                        currentProvider in LyricsProvider.userConfigurable &&
+                                            currentProvider !in LyricsState.lyricsEnabledProviders
+                                    LyricsState.fetchLyrics(track, skipCache = isCurrentProviderDisabled)
+                                }
                             }
                         }
-                    }
-                    DesktopLyricsContent(
-                        textColor = textBackgroundColor,
-                        textSizeMultiplier = 1.55f,
-                        isVisible = isVisible,
-                    )
+                        DesktopLyricsContent(
+                            textColor = textBackgroundColor,
+                            textSizeMultiplier = 1.55f,
+                            isVisible = isVisible,
+                        )
                     }
                 }
 
@@ -406,7 +406,11 @@ internal fun LyricsHeader(
             )
             if (track != null) {
                 Text(
-                    text = listOfNotNull(track.artists.joinToString { it.name }, track.album?.name).filter { it.isNotBlank() }.joinToString(" · "),
+                    text =
+                        listOfNotNull(
+                            track.artists.joinToString { it.name },
+                            track.album?.name,
+                        ).filter { it.isNotBlank() }.joinToString(" · "),
                     style = MaterialTheme.typography.bodySmall,
                     color = secondaryColor,
                     maxLines = 1,

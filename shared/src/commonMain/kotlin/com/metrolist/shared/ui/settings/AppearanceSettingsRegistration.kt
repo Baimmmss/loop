@@ -45,7 +45,13 @@ import kotlin.math.roundToInt
 internal fun SettingsUiRegistryBuilder.registerAppearanceSettings(host: SharedSettingsHost) {
     val fontsOverview =
         stringResource(
-            if (host.platform == SettingsPlatform.DESKTOP) Res.string.settings_fonts_overview_desktop else Res.string.settings_fonts_overview,
+            if (host.platform ==
+                SettingsPlatform.DESKTOP
+            ) {
+                Res.string.settings_fonts_overview_desktop
+            } else {
+                Res.string.settings_fonts_overview
+            },
         )
     val settings = Settings.shared
     val themeChoices =
